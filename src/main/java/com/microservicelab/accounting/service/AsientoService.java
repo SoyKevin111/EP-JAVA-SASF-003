@@ -38,11 +38,6 @@ public class AsientoService {
         this.cuentaContableRepository = cuentaContableRepository;
     }
 
-    /**
-     * Crea la cabecera y sus movimientos en una sola transacción: si algo
-     * falla (descuadre, cuenta/departamento inexistente) no queda nada
-     * persistido.
-     */
     @Transactional
     public AsientoResponseDTO crear(AsientoRequestDTO dto) {
         Departamento departamento = departamentoRepository.findByIdOptional(dto.getDptoId())
@@ -80,7 +75,7 @@ public class AsientoService {
                 .map(a -> toResponseDTO(a, movimientoRepository.findByAsientoId(a.getId()))).toList();
     }
 
-    // Si el movimiento no trae descripción propia, hereda la del asiento.
+    // mov hereda descripcion del asiento
     private String descripcionEfectiva(AsientoRequestDTO asiento, MovimientoRequestDTO movimiento) {
         return (movimiento.getDescripcion() == null || movimiento.getDescripcion().isBlank())
                 ? asiento.getDescripcion()

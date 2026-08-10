@@ -28,8 +28,6 @@ public class Asiento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // El número visible del asiento: se resetea a 1 cada día, por eso la
-    // unicidad real es (numero, fecha) y no este id técnico.
     @Column(nullable = false)
     private Integer numero;
 

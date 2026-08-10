@@ -22,9 +22,7 @@ public class CuentaContable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cuenta_id")
     private Long cuentaId;
-
-    // Entre 1 y 12 dígitos; solo las de 12 dígitos son elegibles para asientos
-    // (ver CuentaContableRepository#listPara12Digitos).
+    
     @Column(name = "num_cuenta", nullable = false, length = 12)
     private String numCuenta;
 }

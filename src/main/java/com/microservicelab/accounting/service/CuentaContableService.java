@@ -23,7 +23,6 @@ public class CuentaContableService {
         return cuentaContableRepository.listAll().stream().map(mapper::toDTO).toList();
     }
 
-    // Solo las de 12 dígitos son elegibles para creación de asientos (regla del enunciado).
     public List<CuentaContableDTO> listPara12Digitos() {
         return cuentaContableRepository.listPara12Digitos().stream().map(mapper::toDTO).toList();
     }
