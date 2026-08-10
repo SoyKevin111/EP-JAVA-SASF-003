@@ -2,47 +2,33 @@ package com.microservicelab.accounting.repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
-import io.quarkus.panache.common.Parameters;
+import io.quarkus.hibernate.orm.panache.PanacheRepository;
 
 import com.microservicelab.accounting.model.Asiento;
-import com.microservicelab.accounting.model.AsientoId;
 
-// El id (AsientoId) es compuesto, por eso PanacheRepositoryBase en vez de
-// PanacheRepository (que asume id de tipo Long).
 @ApplicationScoped
-public class AsientoRepository implements PanacheRepositoryBase<Asiento, AsientoId> {
+public class AsientoRepository implements PanacheRepository<Asiento> {
 
-    // El id de asiento es incremental pero se resetea a 1 cada día: el
-    // próximo id de hoy es max(id) para la fecha de hoy, +1.
-    public int nextIdFor(LocalDate fecha) {
-        Integer max = getEntityManager()
-                .createQuery("select max(a.id.id) from Asiento a where a.id.fecha = :fecha", Integer.class)
-                .setParameter("fecha", fecha)
-                .getSingleResult();
-        return max == null ? 1 : max + 1;
+    // El número de asiento se resetea a 1 cada día: el siguiente es la
+    // cantidad de asientos que ya existen hoy, +1.
+    public int nextNumero(LocalDate fecha) {
+        return (int) count("fecha", fecha) + 1;
+    }
+
+    public Optional<Asiento> buscarPorNumeroYFecha(Integer numero, LocalDate fecha) {
+        return find("numero = ?1 and fecha = ?2", numero, fecha).firstResultOptional();
     }
 
     public List<Asiento> buscar(LocalDate fecha, Long dptoId, String descripcion) {
-        StringBuilder query = new StringBuilder("1 = 1");
-        Parameters params = new Parameters();
-
-        if (fecha != null) {
-            query.append(" and id.fecha = :fecha");
-            params = params.and("fecha", fecha);
-        }
-        if (dptoId != null) {
-            query.append(" and dptoId = :dptoId");
-            params = params.and("dptoId", dptoId);
-        }
-        if (descripcion != null && !descripcion.isBlank()) {
-            query.append(" and lower(descripcion) like :descripcion");
-            params = params.and("descripcion", "%" + descripcion.toLowerCase() + "%");
-        }
-
-        return find(query.toString(), params).list();
+        return listAll().stream()
+                .filter(a -> fecha == null || a.getFecha().equals(fecha))
+                .filter(a -> dptoId == null || a.getDepartamento().getDptoId().equals(dptoId))
+                .filter(a -> descripcion == null || descripcion.isBlank()
+                        || a.getDescripcion().toLowerCase().contains(descripcion.toLowerCase()))
+                .toList();
     }
 }

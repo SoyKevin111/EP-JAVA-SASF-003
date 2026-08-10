@@ -46,10 +46,4 @@ public class AsientoResource {
         return asientoService.buscar(fecha, dptoId, descripcion);
     }
 
-    @GET
-    @Path("/{fecha}/{id}")
-    @Operation(summary = "Detalle de un asiento con sus movimientos", description = "Para el detalle en la pantalla de consulta")
-    public AsientoResponseDTO detalle(@PathParam("fecha") LocalDate fecha, @PathParam("id") Integer id) {
-        return asientoService.detalle(id, fecha);
-    }
 }

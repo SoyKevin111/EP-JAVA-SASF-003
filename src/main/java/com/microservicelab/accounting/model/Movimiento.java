@@ -1,15 +1,17 @@
 package com.microservicelab.accounting.model;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import lombok.AllArgsConstructor;
@@ -27,17 +29,13 @@ public class Movimiento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Se referencia por columnas planas (no @ManyToOne) en vez de por la
-    // entidad Asiento: mismo enfoque simple que StockReservation en
-    // product-service, sin necesidad de navegar la relación.
-    @Column(name = "asiento_id", nullable = false)
-    private Integer asientoId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "asiento_id", nullable = false)
+    private Asiento asiento;
 
-    @Column(name = "asiento_fecha", nullable = false)
-    private LocalDate asientoFecha;
-
-    @Column(name = "cuenta_id", nullable = false)
-    private Long cuentaId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cuenta_id", nullable = false)
+    private CuentaContable cuentaContable;
 
     @Column(length = 200)
     private String descripcion;

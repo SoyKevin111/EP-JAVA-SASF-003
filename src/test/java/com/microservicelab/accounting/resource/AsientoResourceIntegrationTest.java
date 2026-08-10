@@ -43,13 +43,10 @@ class AsientoResourceIntegrationTest {
                  ]}
                 """.formatted(dptoId, cuentas.get(0), cuentas.get(1));
 
-        int id = given().contentType(ContentType.JSON).body(body)
+        given().contentType(ContentType.JSON).body(body)
                 .when().post("/asientos")
                 .then().statusCode(200).body("cuadrado", is(true)).body("movimientos.size()", is(2))
-                .extract().path("id");
-
-        given().when().get("/asientos/" + LocalDate.now() + "/" + id)
-                .then().statusCode(200).body("descripcion", is("Registro de prueba"))
+                .body("descripcion", is("Registro de prueba"))
                 // el movimiento sin descripción propia hereda la del asiento
                 .body("movimientos.find { it.cuentaId == " + cuentas.get(0) + " }.descripcion",
                         is("Registro de prueba"))
