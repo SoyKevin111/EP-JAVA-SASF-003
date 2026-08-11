@@ -13,8 +13,7 @@ import com.microservicelab.accounting.model.Asiento;
 @ApplicationScoped
 public class AsientoRepository implements PanacheRepository<Asiento> {
 
-    // El número de asiento se resetea a 1 cada día: el siguiente es la
-    // cantidad de asientos que ya existen hoy, +1.
+    // reset a 1 cada dia.
     public int nextNumero(LocalDate fecha) {
         return (int) count("fecha", fecha) + 1;
     }
